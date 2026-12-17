@@ -1,0 +1,14 @@
+# ffmpeg filter_complex 模板（由 scripts/build_video.ps1 按 config 自动生成；此文件供人工核对结构）
+# 输入：0:v = 背景图，1:a = narration.wav；输出标签 [v]，最终 -map '[v]' -map 1:a
+
+[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.0004,1.05)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30[bg];
+[bg]drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='标题':fontcolor=white:fontsize=38:borderw=2:bordercolor=black:box=1:boxcolor=black@0.4:boxborderw=14:x=(w-text_w)/2:y=140[t];
+[t]drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='字幕第一行':fontcolor=white:fontsize=46:borderw=3:bordercolor=black:shadowcolor=black@0.6:shadowx=2:shadowy=2:x=(w-text_w)/2:y=h-600:enable='between(t,START,END)'[v1a];
+[v1a]drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='字幕第二行':fontcolor=white:fontsize=46:borderw=3:bordercolor=black:shadowcolor=black@0.6:shadowx=2:shadowy=2:x=(w-text_w)/2:y=h-520:enable='between(t,START,END)'[v1];
+[v1]drawtext=fontfile='C\:/Windows/Fonts/msyh.ttc':text='#话题标签':fontcolor=white@0.85:fontsize=30:borderw=1:bordercolor=black:x=(w-text_w)/2:y=h-110[v]
+
+# 注意：
+# - 每段两行字幕，第一行 y=h-600，第二行 y=h-520；enable 时间段按配音实际起止填。
+# - drawtext 文本内的 : 转义为 \:，& 转义为 \&，单引号转义为 \'。
+# - 滤镜链必须显式 -map "[v]" -map 1:a，否则画面/声音不会被映射。
+# - 静音段用 lavfi anullsrc 生成，不要用 -f anullsrc 作 muxer 参数。
